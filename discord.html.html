@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kronos Platform | Ultimate Discord System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* DISCORD RENK PALETLERİ */
+        :root {
+            --bg-servers: #1e1f22;
+            --bg-sidebar: #2b2d31;
+            --bg-main: #313338;
+            --bg-user: #232428;
+            --bg-modifier-hover: #35373c;
+            --bg-modifier-selected: #404249;
+            --text-normal: #dbdee1;
+            --text-muted: #949ba4;
+            --brand-color: #5865f2;
+            --brand-hover: #4752c4;
+            --success-color: #23a55a;
+            --danger-color: #f23f43;
+            --input-bg: #1e1f22;
+            --card-bg: #2b2d31;
+        }
+
+        /* LIGHT MODE */
+        body.light-theme {
+            --bg-servers: #e3e5e8;
+            --bg-sidebar: #f2f3f5;
+            --bg-main: #ffffff;
+            --bg-user: #ebedef;
+            --bg-modifier-hover: #e3e5e8;
+            --bg-modifier-selected: #dbdee1;
+            --text-normal: #313338;
+            --text-muted: #5c5e66;
+            --input-bg: #e3e5e8;
+            --card-bg: #f2f3f5;
+        }
+
+        /* AMOLED MODE */
+        body.amoled-theme {
+            --bg-servers: #000000;
+            --bg-sidebar: #050505;
+            --bg-main: #000000;
+            --bg-user: #0a0a0a;
+            --bg-modifier-hover: #111111;
+            --bg-modifier-selected: #1a1a1a;
+            --input-bg: #0c0c0c;
+            --card-bg: #050505;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(--bg-main); color: var(--text-normal); }
+        body { display: flex; }
+
+        /* SUNUCU PANELİ */
+        .servers { width: 72px; background-color: var(--bg-servers); padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
+        .server-icon { width: 48px; height: 48px; border-radius: 50%; background-color: var(--bg-main); color: var(--brand-color); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; cursor: pointer; transition: 0.2s; }
+        .server-icon:hover, .server-icon.active { border-radius: 16px; background-color: var(--brand-color); color: white; }
+        .divider { width: 32px; height: 2px; background-color: var(--bg-modifier-selected); margin: 4px 0; }
+
+        /* SOL KANAL PANELİ */
+        .sidebar { width: 240px; background-color: var(--bg-sidebar); display: flex; flex-direction: column; flex-shrink: 0; }
+        .server-name { height: 48px; border-bottom: 1px solid rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-weight: bold; font-size: 0.95rem; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .channels { flex: 1; padding: 12px 8px; }
+        .category { font-size: 0.75rem; font-weight: bold; color: var(--text-muted); text-transform: uppercase; padding: 8px 4px; display: flex; align-items: center; gap: 4px; }
+        .channel { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 4px; color: var(--text-muted); cursor: pointer; margin-bottom: 2px; font-size: 0.95rem; }
+        .channel:hover { background-color: var(--bg-modifier-hover); color: var(--text-normal); }
+        .channel.active { background-color: var(--bg-modifier-selected); color: white; }
+
+        /* ALT KULLANICI PROFİLİ */
+        .user-panel { height: 52px; background-color: var(--bg-user); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+        .user-info { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 4px; cursor: pointer; }
+        .user-info:hover { background-color: var(--bg-modifier-hover); }
+        .avatar-wrapper { width: 32px; height: 32px; border-radius: 50%; background-color: #5865f2; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; position: relative; }
+        .status-online { width: 10px; height: 10px; background-color: var(--success-color); border-radius: 50%; position: absolute; bottom: -2px; right: -2px; border: 2px solid var(--bg-user); }
+        .user-details { display: flex; flex-direction: column; }
+        .user-details .name { font-size: 0.85rem; font-weight: bold; color: white; }
+        .user-details .status { font-size: 0.75rem; color: var(--text-muted); }
+        .user-actions { display: flex; gap: 4px; }
+        .user-actions i { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); cursor: pointer; border-radius: 4px; }
+        .user-actions i:hover { background-color: var(--bg-modifier-hover); color: var(--text-normal); }
+
+        /* ANA SOHBET ALANI */
+        .main-chat { flex: 1; display: flex; flex-direction: column; background-color: var(--bg-main); }
+        .chat-header { height: 48px; border-bottom: 1px solid rgba(0,0,0,0.2); display: flex; align-items: center; padding: 0 16px; font-weight: bold; box-shadow: 0 1px 2px rgba(0,0,0,0.1); gap: 8px; }
+        .chat-header i { color: var(--text-muted); font-size: 1.2rem; }
+        .messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .msg-row { display: flex; gap: 16px; }
+        .msg-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; flex-shrink: 0; }
+        .msg-content { display: flex; flex-direction: column; }
+        .msg-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .msg-author { font-size: 0.95rem; font-weight: bold; color: white; }
+        .msg-author.bot { color: var(--brand-color); background: rgba(88,101,242,0.1); padding: 1px 4px; border-radius: 3px; font-size: 0.75rem; }
+        .msg-time { font-size: 0.75rem; color: var(--text-muted); }
+        .msg-text { font-size: 0.95rem; color: var(--text-normal); }
+        .chat-input-wrapper { padding: 0 16px 24px 16px; }
+        .chat-input-box { width: 100%; height: 44px; background-color: var(--bg-modifier-hover); border-radius: 8px; padding: 0 16px; display: flex; align-items: center; }
+        .chat-input-box input { background: none; border: none; width: 100%; color: var(--text-normal); font-size: 0.95rem; outline: none; }
+
+        /* DEVASE AYARLAR PANELİ */
+        .settings-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--bg-main); z-index: 999; display: none; }
+        .settings-container { display: flex; width: 100%; height: 100%; max-width: 1200px; margin: 0 auto; }
+        
+        /* AYARLAR SOL MENÜ */
+        .settings-sidebar { width: 240px; padding: 60px 6px 60px 20px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+        .settings-menu-title { font-size: 0.75rem; font-weight: bold; color: var(--text-muted); text-transform: uppercase; padding: 6px 10px; margin-top: 8px; }
+        .settings-btn { padding: 6px 10px; border-radius: 4px; color: var(--text-muted); cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: space-between; }
+        .settings-btn:hover { background-color: var(--bg-modifier-hover); color: var(--text-normal); }
+        .settings-btn.active { background-color: var(--bg-modifier-selected); color: white; }
+        .settings-logout { color: var(--danger-color); font-weight: bold; }
+        .settings-logout:hover { background-color: rgba(242,63,67,0.1); color: var(--danger-color); }
+
+        /* AYARLAR SAĞ TARAF */
+        .settings-content-wrapper { flex: 1; padding: 60px 40px 60px 40px; overflow-y: auto; position: relative; }
+        .settings-section { display: none; max-width: 680px; }
+        .settings-section.active { display: block; }
+        .settings-section h2 { font-size: 1.25rem; color: white; margin-bottom: 20px; }
+        
+        /* Form Elemanları ve Kartlar */
+        .setting-row { margin-bottom: 24px; }
+        .setting-label { font-size: 0.75rem; font-weight: bold; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; display: block; }
+        
+        .mock-input-group { background: var(--input-bg); padding: 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border: 1px solid rgba(0,0,0,0.1); }
+        .mock-input-details span { display: block; font-size: 0.8rem; color: var(--text-muted); }
+        .mock-input-details strong { font-size: 0.95rem; color: white; font-weight: 500; }
+        
+        .settings-inline-btn { background: var(--brand-color); color: white; border: none; padding: 6px 16px; border-radius: 3px; cursor: pointer; font-size: 0.85rem; }
+        .settings-inline-btn:hover { background: var(--brand-hover); }
+        .settings-inline-btn.danger { background: var(--danger-color); }
+        .settings-inline-btn.danger:hover { background: #c93235; }
+
+        /* Profil Önizleme Kartı */
+        .profile-card-mock { background: var(--bg-user); border-radius: 8px; overflow: hidden; width: 100%; border: 1px solid rgba(0,0,0,0.2); }
+        .profile-banner { height: 100px; background: var(--brand-color); position: relative; transition: 0.3s; }
+        .profile-avatar-inside { width: 80px; height: 80px; border-radius: 50%; background: #e91e63; border: 6px solid var(--bg-user); position: absolute; bottom: -40px; left: 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: white; font-weight: bold; }
+        .profile-card-body { padding: 52px 16px 16px 16px; }
+        .profile-card-body h3 { color: white; font-size: 1.1rem; }
+        .profile-card-body p { color: var(--text-muted); font-size: 0.85rem; }
+
+        /* Renk Seçim Yuvarlakları */
+        .color-picker-group { display: flex; gap: 10px; margin-top: 10px; }
+        .color-dot { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+        .color-dot.active { border-color: white; }
+
+        /* Tema ve Seçenek Kutuları */
+        .theme-box { background-color: var(--card-bg); border: 2px solid transparent; padding: 16px; border-radius: 8px; cursor: pointer; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+        .theme-box:hover { background-color: var(--bg-modifier-hover); }
+        .theme-box.active { border-color: var(--brand-color); }
+        .theme-title { font-weight: bold; font-size: 1rem; }
+
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 14px; border-radius: 6px; margin-bottom: 10px; cursor: pointer; }
+        .toggle-row:hover { background: var(--bg-modifier-hover); }
+        .toggle-switch { width: 40px; height: 22px; background: var(--text-muted); border-radius: 11px; position: relative; transition: 0.2s; }
+        .toggle-switch::before { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: white; top: 3px; left: 3px; transition: 0.2s; }
+        .toggle-row.active .toggle-switch { background: var(--success-color); }
+        .toggle-row.active .toggle-switch::before { left: 21px; }
+
+        .volume-slider { width: 100%; -webkit-appearance: none; background: var(--input-bg); height: 8px; border-radius: 4px; outline: none; }
+        .volume-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--brand-color); cursor: pointer; }
+
+        .status-select-box { background: var(--card-bg); padding: 12px; border-radius: 6px; display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 8px; }
+        .status-select-box:hover { background: var(--bg-modifier-hover); }
+
+        /* Kapat Butonu */
+        .close-settings { position: absolute; right: 40px; top: 60px; display: flex; flex-direction: column; align-items: center; color: var(--text-muted); cursor: pointer; }
+        .close-settings i { font-size: 1.5rem; border: 2px solid var(--text-muted); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+        .close-settings:hover { color: white; }
+        .close-settings:hover i { border-color: white; }
+        .close-settings span { font-size: 0.75rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="servers">
+        <div class="server-icon active"><i class="fa-brands fa-discord"></i></div>
+        <div class="divider"></div>
+        <div class="server-icon" style="background-color: var(--brand-color); color: white;">K</div>
+    </div>
+
+    <div class="sidebar">
+        <div class="server-name">KRONOS SUNUCUSU <i class="fa-solid fa-chevron-down"></i></div>
+        <div class="channels">
+            <div class="category"><i class="fa-solid fa-chevron-down" style="font-size: 0.6rem;"></i> Metin Kanalları</div>
+            <div class="channel active"><i class="fa-solid fa-hashtag"></i> genel-sohbet</div>
+            <div class="channel"><i class="fa-solid fa-hashtag"></i> oyun-odasi</div>
+        </div>
+        
+        <div class="user-panel">
+            <div class="user-info">
+                <div class="avatar-wrapper" id="leftNavAvatar">Ö<div class="status-online" id="currentStatusDot"></div></div>
+                <div class="user-details">
+                    <span class="name" id="leftNavName">Ömer</span>
+                    <span class="status" id="currentStatusText">Çevrimiçi</span>
+                </div>
+            </div>
+            <div class="user-actions">
+                <i class="fa-solid fa-microphone" id="micBtn" title="Sesi Sustur"></i>
+                <i class="fa-solid fa-headphones" id="headBtn" title="Sağırlaştır"></i>
+                <i class="fa-solid fa-gear" id="openSettingsBtn" title="Kullanıcı Ayarları"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-chat">
+        <div class="chat-header"><i class="fa-solid fa-hashtag"></i> genel-sohbet</div>
+        <div class="messages" id="chatContainer">
+            <div class="msg-row">
+                <div class="msg-avatar" style="background-color: var(--brand-color);">K</div>
+                <div class="msg-content">
+                    <div class="msg-header"><span class="msg-author">Kronos Bot</span><span class="msg-author bot">SİSTEM</span><span class="msg-time">Şimdi</span></div>
+                    <div class="msg-text">Tüm altyapı ve devasa gelişmiş ayarlar paneli başarıyla kuruldu! Çark ikonuna basarak tüm menüleri test edebilirsin Ömer.</div>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-wrapper">
+            <div class="chat-input-box">
+                <input type="text" id="msgInput" placeholder="#genel-sohbet odasına mesaj gönder">
+            </div>
+        </div>
+    </div>
+
+    <div class="settings-overlay" id="settingsMenu">
+        <div class="settings-container">
+            
+            <div class="settings-sidebar">
+                <div class="settings-menu-title">Kullanıcı Ayarları</div>
+                <div class="settings-btn active" data-target="myAccountSection">Hesabım</div>
+                <div class="settings-btn" data-target="profileSection">Profil Özelleştirme</div>
+                <div class="settings-btn" data-target="privacySection">Gizlilik ve Güvenlik</div>
+                
+                <div class="settings-menu-title">Uygulama Ayarları</div>
+                <div class="settings-btn" data-target="viewSection">Görünüm</div>
+                <div class="settings-btn" data-target="audioSection">Ses ve Görüntü</div>
+                <div class="settings-btn" data-target="notificationSection">Bildirimler</div>
+                <div class="settings-btn" data-target="statusSection">Etkinlik Durumu</div>
+                <div class="settings-btn" data-target="advancedSection">Gelişmiş</div>
+                
+                <div class="divider" style="width: 100%; height: 1px; margin: 8px 0;"></div>
+                <div class="settings-btn settings-logout" id="closeSettingsBtn2">Ayarları Kapat</div>
+            </div>
+
+            <div class="settings-content-wrapper">
+                
+                <div class="close-settings" id="closeSettingsBtn">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>ESC</span>
+                </div>
+
+                <div class="settings-section active" id="myAccountSection">
+                    <h2>Hesabım</h2>
+                    <div class="setting-row">
+                        <div class="mock-input-group">
+                            <div class="mock-input-details">
+                                <span>KULLANICI ADI</span>
+                                <strong id="accountUsername">Ömer</strong>
+                            </div>
+                            <button class="settings-inline-btn" onclick="editUsername()">Düzenle</button>
+                        </div>
+                        <div class="mock-input-group">
+                            <div class="mock-input-details">
+                                <span>E-POSTA</span>
+                                <strong>omer******@gmail.com</strong>
+                            </div>
+                            <button class="settings-inline-btn">Göster</button>
+                        </div>
+                        <div class="mock-input-group">
+                            <div class="mock-input-details">
+                                <span>TELEFON NUMARASI</span>
+                                <strong>Telefon numarası eklenmemiş.</strong>
+                            </div>
+                            <button class="settings-inline-btn">Ekle</button>
+                        </div>
+                    </div>
+                    <h2>Şifre ve Kimlik Doğrulama</h2>
+                    <button class="settings-inline-btn">Şifreyi Değiştir</button>
+                </div>
+
+                <div class="settings-section" id="profileSection">
+                    <h2>Kullanıcı Profili</h2>
+                    <div class="setting-row" style="display: flex; gap: 20px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 250px;">
+                            <span class="setting-label">AFİŞ RENGİ SEÇ</span>
+                            <div class="color-picker-group">
+                                <div class="color-dot active" style="background: #5865f2;" onclick="changeBannerColor('#5865f2', this)"></div>
+                                <div class="color-dot" style="background: #23a55a;" onclick="changeBannerColor('#23a55a', this)"></div>
+                                <div class="color-dot" style="background: #f23f43;" onclick="changeBannerColor('#f23f43', this)"></div>
+                                <div class="color-dot" style="background: #e91e63;" onclick="changeBannerColor('#e91e63', this)"></div>
+                                <div class="color-dot" style="background: #f0b232;" onclick="changeBannerColor('#f0b232', this)"></div>
+                            </div>
+                        </div>
+                        <div style="flex: 1; min-width: 250px;">
+                            <span class="setting-label">ÖNİZLEME</span>
+                            <div class="profile-card-mock">
+                                <div class="profile-banner" id="mockBanner">
+                                    <div class="profile-avatar-inside" id="mockAvatar">Ö</div>
+                                </div>
+                                <div class="profile-card-body">
+                                    <h3 id="mockProfileName">Ömer</h3>
+                                    <p>@omer</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section" id="privacySection">
+                    <h2>Gizlilik ve Güvenlik</h2>
+                    <div class="setting-row">
+                        <span class="setting-label">GÜVENLİ METİN MESAJLAŞMASI</span>
+                        <div class="toggle-row active" onclick="toggleOption(this)">
+                            <div>
+                                <strong>Beni güvende tut</strong>
+                                <p style="font-size:0.8rem; color:var(--text-muted);">Herkesten gelen doğrudan mesajları tara ve zararlı içerikleri sil.</p>
+                            </div>
+                            <div class="toggle-switch"></div>
+                        </div>
+                        <div class="toggle-row active" onclick="toggleOption(this)">
+                            <div>
+                                <strong>Sunucu üyelerinden gelen doğrudan mesajlara izin ver</strong>
+                                <p style="font-size:0.8rem; color:var(--text-muted);">Yeni bir sunucuya katıldığında bu ayar yeni sunucuya uygulanır.</p>
+                            </div>
+                            <div class="toggle-switch"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section" id="viewSection">
+                    <h2>Görünüm Ayarları</h2>
+                    <div class="setting-row">
+                        <span class="setting-label">TEMA SEÇİMİ</span>
+                        <div class="theme-box active" onclick="changeTheme('dark', this)">
+                            <span class="theme-title">Koyu Tema</span>
+                            <i class="fa-solid fa-circle-check" style="color: var(--brand-color);"></i>
+                        </div>
+                        <div class="theme-box" onclick="changeTheme('light', this)">
+                            <span class="theme-title">Açık Tema</span>
+                            <i class="fa-solid fa-circle"></i>
+                        </div>
+                        <div class="theme-box" onclick="changeTheme('amoled', this)">
+                            <span class="theme-title">AMOLED (Zifiri Karanlık)</span>
+                            <i class="fa-solid fa-circle"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section" id="audioSection">
+                    <h2>Ses ve Görüntü Ayarları</h2>
+                    <div class="setting-row">
+                        <span class="setting-label">Giriş Ses Seviyesi</span>
+                        <input type="range" class="volume-slider" min="0" max="100" value="80">
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">Çıkış Ses Seviyesi</span>
+                        <input type="range" class="volume-slider" min="0" max="100" value="50">
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">GİRİŞ MODU</span>
+                        <div class="theme-box active" style="margin-bottom:6px;">
+                            <span>Ses Etkinliği</span>
+                            <i class="fa-solid fa-circle-check" style="color:var(--brand-color);"></i>
+                        </div>
+                        <div class="theme-box" style="margin-bottom:6px;">
+                            <span>Bas Konuş</span>
+                            <i class="fa-solid fa-circle"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section" id="notificationSection">
+                    <h2>Bildirim Ayarları</h2>
+                    <div class="setting-row">
+                        <div class="toggle-row active" onclick="toggleOption(this)">
+                            <div>
+                                <strong>Masaüstü Bildirimlerini Etkinleştir</strong>
+                                <p style="font-size:0.8rem; color:var(--text-muted);">Mesaj geldiğinde anlık bildirim pencerelerini aç.</p>
+                            </div>
+                            <div class="toggle-switch"></div>
+                        </div>
+                        <div class="toggle-row active" onclick="toggleOption(this)">
+                            <div>
+                                <strong>Sesli Bildirimleri Aç</strong>
+                                <p style="font-size:0.8rem; color:var(--text-muted);">Arama, mesaj ve bağlantı ses efektlerini oynat.</p>
+                            </div>
+                            <div class="toggle-switch"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section" id="statusSection">
+                    <h2>Etkinlik Durumu Ayarları</h2>
+                    <div class="setting-row">
+                        <span class="setting-label">Profil Durumunu Değiştir</span>
+                        <div class="status-select-box" onclick="setStatus('Çevrimiçi', '#23a55a')">
+                            <div style="width: 12px; height: 12px; background:#23a55a; border-radius:50%;"></div>
+                            <span>Çevrimiçi</span>
+                        </div>
+                        <div class="status-select-box" onclick="setStatus('Boşta', '#f0b232')">
+                            <div style="width: 12px; height: 12px; background:#f0b232; border-radius:50%;"></div>
+                            <span>Boşta</span>
+                        </div>
+                        <div class="status-select-box" onclick="setStatus('Rahatsız Etmeyin', '#f23f43')">
+                            <div style="width: 12px; height: 12px; background:#f23f43; border-radius:50%;"></div>
+                            <span>Rahatsız Etmeyin</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section" id="advancedSection">
+                    <h2>Gelişmiş Ayarlar</h2>
+                    <div class="setting-row">
+                        <div class="toggle-row" onclick="toggleOption(this)">
+                            <div>
+                                <strong>Geliştirici Modu</strong>
+                                <p style="font-size:0.8rem; color:var(--text-muted);">Sağ tık menülerine ID kopyalama seçeneklerini ekler.</p>
+                            </div>
+                            <div class="toggle-switch"></div>
+                        </div>
+                        <div class="toggle-row active" onclick="toggleOption(this)">
+                            <div>
+                                <strong>Donanım İvmesi</strong>
+                                <p style="font-size:0.8rem; color:var(--text-muted);">Daha akıcı geçişler için ekran kartını (GPU) kullanır.</p>
+                            </div>
+                            <div class="toggle-switch"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ayarlar Menüsünü Açma / Kapatma
+        const settingsMenu = document.getElementById('settingsMenu');
+        document.getElementById('openSettingsBtn').onclick = () => settingsMenu.style.display = 'block';
+        document.getElementById('closeSettingsBtn').onclick = () => settingsMenu.style.display = 'none';
+        document.getElementById('closeSettingsBtn2').onclick = () => settingsMenu.style.display = 'none';
+
+        // Klavyeden ESC tuşuna basınca ayarları kapatma
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') settingsMenu.style.display = 'none';
+        });
+
+        // Ayarlar Sol Menü Sekme Değiştirme Motoru
+        const sidebarBtns = document.querySelectorAll('.settings-btn:not(.settings-logout)');
+        const sections = document.querySelectorAll('.settings-section');
+
+        sidebarBtns.forEach(btn => {
+            btn.onclick = () => {
+                sidebarBtns.forEach(b => b.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(btn.getAttribute('data-target')).classList.add('active');
+            };
+        });
+
+        // Kullanıcı Adı Düzenleme Fonksiyonu
+        function editUsername() {
+            const currentName = document.getElementById('accountUsername').innerText;
+            const newName = prompt("Yeni Kullanıcı Adını Girin:", currentName);
+            if(newName && newName.trim() !== "") {
+                document.getElementById('accountUsername').innerText = newName;
+                document.getElementById('mockProfileName').innerText = newName;
+                document.getElementById('leftNavName').innerText = newName;
+                document.getElementById('leftNavAvatar').childNodes[0].textContent = newName.charAt(0).toUpperCase();
+                document.getElementById('mockAvatar').innerText = newName.charAt(0).toUpperCase();
+            }
+        }
+
+        // Profil Afiş Rengi Değiştirme
+        function changeBannerColor(colorHex, element) {
+            document.getElementById('mockBanner').style.backgroundColor = colorHex;
+            document.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Açma/Kapatma (Toggle) Anahtarları Motoru
+        function toggleOption(element) {
+            element.classList.toggle('active');
+        }
+
+        // Tema Değiştirme Motoru
+        function changeTheme(themeName, element) {
+            document.body.className = "";
+            if(themeName !== 'dark') {
+                document.body.classList.add(themeName + '-theme');
+            }
+            
+            const boxes = document.querySelectorAll('#viewSection .theme-box');
+            boxes.forEach(box => {
+                box.classList.remove('active');
+                box.querySelector('i').className = "fa-solid fa-circle";
+                box.querySelector('i').style.color = "";
+            });
+            
+            element.classList.add('active');
+            element.querySelector('i').className = "fa-solid fa-circle-check";
+            element.querySelector('i').style.color = "var(--brand-color)";
+        }
+
+        // Durum Değiştirme Motoru
+        function setStatus(statusText, color) {
+            document.getElementById('currentStatusText').innerText = statusText;
+            document.getElementById('currentStatusDot').style.backgroundColor = color;
+        }
+
+        // Chat Mesaj Gönderme Motoru
+        const chatContainer = document.getElementById('chatContainer');
+        const leftNavName = document.getElementById('leftNavName');
+        
+        document.getElementById('msgInput').onkeypress = function(e) {
+            if(e.key === 'Enter' && this.value.trim() !== '') {
+                const name = leftNavName.innerText;
+                const letter = name.charAt(0).toUpperCase();
+                const newMsg = document.createElement('div');
+                newMsg.className = 'msg-row';
+                newMsg.innerHTML = `
+                    <div class="msg-avatar" style="background-color: #e91e63;">${letter}</div>
+                    <div class="msg-content">
+                        <div class="msg-header"><span class="msg-author">${name}</span><span class="msg-time">Şimdi</span></div>
+                        <div class="msg-text">${this.value.trim()}</div>
+                    </div>
+                `;
+                chatContainer.appendChild(newMsg);
+                this.value = '';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        };
+
+        // Alt Panel Mikrofon ve Kulaklık Motoru
+        document.getElementById('micBtn').onclick = function() {
+            this.classList.toggle('fa-microphone');
+            this.classList.toggle('fa-microphone-slash');
+            this.style.color = this.classList.contains('fa-microphone-slash') ? 'var(--danger-color)' : '';
+        };
+        document.getElementById('headBtn').onclick = function() {
+            this.classList.toggle('fa-headphones');
+            this.classList.toggle('fa-volume-xmark');
+            this.style.color = this.classList.contains('fa-volume-xmark') ? 'var(--danger-color)' : '';
+        };
+    </script>
+</body>
+</html>
